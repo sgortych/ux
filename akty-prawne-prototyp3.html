@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akty prawne – Wirtualna Uczelnia</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" rel="stylesheet">
+<style>
+:root{
+  --wu-primary:#1371c3;
+  --wu-primary-dark:#0e5ea4;
+  --wu-sidebar:#222222;
+  --wu-sidebar-border:#3b3b3b;
+  --wu-topbar:#ebebeb;
+  --wu-pill:#dedede;
+  --wu-text:#1d1d1d;
+  --wu-muted:#5f5f5f;
+  --wu-border:#d9d9d9;
+  --wu-card:#f5f5f5;
+  --bs-body-font-family:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --bs-body-color:var(--wu-text);
+  --bs-primary:#1371c3;
+  --bs-primary-rgb:19,113,195;
+  --bs-link-color:#1371c3;
+  --bs-link-color-rgb:19,113,195;
+}
+body{background:#fff;font-size:15px;color:var(--wu-text)}
+.feather{width:18px;height:18px;stroke-width:1.75;vertical-align:-3px}
+.feather.sm{width:16px;height:16px}
+.feather.xs{width:14px;height:14px;vertical-align:-2px}
+
+/* ---------- Layout ---------- */
+.wu-layout{display:flex;min-height:100vh}
+.wu-sidebar,.wu-sidebar.offcanvas-lg{width:300px;flex:0 0 300px;background:var(--wu-sidebar)!important;color:#fff}
+.wu-main{flex:1;min-width:0;display:flex;flex-direction:column}
+@media (min-width:992px){
+  .wu-sidebar.offcanvas-lg{position:sticky;top:0;height:100vh;overflow-y:auto}
+}
+.wu-sidebar.offcanvas-lg{--bs-offcanvas-width:300px;--bs-offcanvas-bg:var(--wu-sidebar);--bs-offcanvas-color:#fff}
+.wu-sidebar .offcanvas-body{display:block;padding:0 16px 32px}
+
+/* ---------- Sidebar ---------- */
+.wu-brand{display:flex;align-items:center;justify-content:space-between;padding:28px 16px 28px 26px}
+.wu-brand .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.wu-brand .logo-mark{width:56px;height:56px}
+.wu-brand .logo-text b{display:block;font-size:16px;line-height:1.15;font-weight:700}
+.wu-brand .logo-text small{display:block;font-size:11.5px;font-weight:600;opacity:.95}
+.wu-brand .collapse-btn{background:none;border:0;color:#8b8b8b;padding:4px}
+.nav-wu{list-style:none;margin:0;padding:0}
+.nav-wu > li{margin-bottom:12px}
+.nav-wu .nav-item-btn{
+  width:100%;display:flex;align-items:center;gap:14px;padding:11px 14px;
+  border:1px solid var(--wu-sidebar-border);border-radius:6px;background:transparent;color:#fff;
+  font-size:17.5px;text-decoration:none;text-align:left;transition:background .15s
+}
+.nav-wu .nav-item-btn:hover{background:#2e2e2e;color:#fff}
+.nav-wu .nav-item-btn .chev{margin-left:auto;color:#9a9a9a;transition:transform .2s}
+.nav-wu .nav-item-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.nav-wu .group.active{background:var(--wu-primary);border-radius:6px}
+.nav-wu .group.active > .nav-item-btn{border-color:var(--wu-primary);border-bottom-color:rgba(255,255,255,.15);border-radius:6px 6px 0 0}
+.nav-wu .group.active > .nav-item-btn:hover{background:var(--wu-primary-dark)}
+.nav-wu .group.active > .nav-item-btn .chev{color:#fff}
+.nav-wu .sub{list-style:none;padding:8px 8px 10px;margin:0}
+.nav-wu .sub a{display:block;padding:8px 12px;color:#fff;text-decoration:none;font-size:15.5px;border-radius:4px}
+.nav-wu .sub a:hover{background:rgba(255,255,255,.12)}
+.nav-wu .sub a.current{background:#fff;color:var(--wu-text);font-weight:500}
+
+/* ---------- Topbar ---------- */
+.wu-topbar{background:var(--wu-topbar);height:80px;display:flex;align-items:center;gap:12px;padding:0 72px 0 72px;position:sticky;top:0;z-index:1020}
+.pill{background:var(--wu-pill);border:0;border-radius:999px;height:42px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;color:#3b3b3b;font-size:15.5px;text-decoration:none}
+.pill:hover{background:#d3d3d3;color:#222}
+.pill.icon{width:42px;justify-content:center;padding:0;position:relative}
+.pill .dot{position:absolute;top:6px;left:8px;width:9px;height:9px;background:#e0322b;border-radius:50%}
+.badge-account{background:#555;color:#fff;font-size:11.5px;font-weight:500;padding:4px 8px;border-radius:999px}
+@media (max-width:991.98px){.wu-topbar{padding:0 16px}}
+@media (max-width:575.98px){.pill .hide-xs{display:none}}
+
+/* ---------- Content ---------- */
+.wu-content{padding:28px 72px 64px;max-width:1290px;width:100%}
+@media (max-width:991.98px){.wu-content{padding:20px 16px 48px}}
+.breadcrumb{font-size:14px;--bs-breadcrumb-divider:'›';--bs-breadcrumb-divider-color:#8a8a8a}
+.breadcrumb a{color:var(--wu-muted);text-decoration:underline;text-underline-offset:2px}
+.breadcrumb-item.active{color:var(--wu-muted)}
+.page-title{font-size:40px;font-weight:700;letter-spacing:-.5px;margin:0}
+@media (max-width:575.98px){.page-title{font-size:30px}}
+.link-action{color:var(--wu-primary);font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:16px;background:none;border:0;padding:0}
+.link-action:hover{color:var(--wu-primary-dark);text-decoration:underline}
+
+/* faculty info */
+.scope-box{border:1px solid var(--wu-border);border-radius:6px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start;background:#fff}
+.scope-box .ico{width:36px;height:36px;border-radius:50%;background:#e8f1fa;color:var(--wu-primary);display:flex;align-items:center;justify-content:center;flex:0 0 36px}
+.fac-chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--wu-border);border-radius:999px;padding:3px 12px;font-size:13.5px;background:#fafafa;margin:6px 6px 0 0}
+.fac-chip .tag{font-size:11.5px;color:var(--wu-muted)}
+
+/* search panel */
+.search-panel{background:var(--wu-primary);border-radius:6px;padding:20px}
+.search-panel .form-control,.search-panel .form-select{height:48px;border:0;border-radius:4px;font-size:15px}
+.search-panel .form-label{color:#fff;font-size:13px;font-weight:500;margin-bottom:6px}
+.btn-search{background:#111;color:#fff;height:48px;border-radius:4px;padding:0 22px;font-weight:500;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-search:hover{background:#000;color:#fff}
+.dr-field{position:relative}
+.dr-field .form-control{padding-left:42px;padding-right:40px;background:#fff;cursor:pointer}
+.dr-field .dr-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#6b6b6b;pointer-events:none}
+.dr-field .dr-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#6b6b6b;width:30px;height:30px;border-radius:50%;display:none;align-items:center;justify-content:center}
+.dr-field .dr-clear:hover{background:#f0f0f0;color:#111}
+.dr-field.has-value .dr-clear{display:inline-flex}
+/* flatpickr w stylu WU */
+.flatpickr-calendar{font-family:inherit;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.18);border:1px solid var(--wu-border)}
+.flatpickr-calendar.arrowTop:before,.flatpickr-calendar.arrowTop:after{display:none}
+.flatpickr-months .flatpickr-month{height:44px}
+.flatpickr-current-month{font-size:15px;font-weight:600;padding-top:10px}
+.flatpickr-current-month .flatpickr-monthDropdown-months{font-weight:600}
+.flatpickr-months .flatpickr-prev-month,.flatpickr-months .flatpickr-next-month{padding:12px}
+.flatpickr-months .flatpickr-prev-month:hover svg,.flatpickr-months .flatpickr-next-month:hover svg{fill:var(--wu-primary)}
+span.flatpickr-weekday{color:var(--wu-muted);font-weight:500}
+.flatpickr-day{border-radius:4px}
+.flatpickr-day.today{border-color:var(--wu-primary)}
+.flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,
+.flatpickr-day.selected:hover,.flatpickr-day.startRange:hover,.flatpickr-day.endRange:hover{background:var(--wu-primary);border-color:var(--wu-primary);color:#fff}
+.flatpickr-day.inRange,.flatpickr-day.inRange:hover{background:#e8f1fa;border-color:#e8f1fa;box-shadow:-5px 0 0 #e8f1fa,5px 0 0 #e8f1fa}
+.flatpickr-day.selected.startRange+.endRange:not(:nth-child(7n+1)),.flatpickr-day.startRange.startRange+.endRange:not(:nth-child(7n+1)),.flatpickr-day.endRange.startRange+.endRange:not(:nth-child(7n+1)){box-shadow:-10px 0 0 var(--wu-primary)}
+.dr-presets{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid #ececec}
+.dr-presets button{border:1px solid #cfcfcf;background:#fff;border-radius:999px;font-size:12.5px;padding:3px 10px;color:#333}
+.dr-presets button:hover{background:#eef4fb;border-color:#cfe0f2;color:#0e4f8a}
+.dr-hint{padding:0 12px 10px;font-size:12px;color:var(--wu-muted)}
+.reset-link{color:#fff;opacity:.9;font-size:14px;text-decoration:underline;background:none;border:0;padding:0}
+
+/* results toolbar */
+.results-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.results-count{font-size:18px;font-weight:500;color:#444}
+.results-count b{color:var(--wu-text)}
+.results-tools .tool-label{display:block;font-size:13px;font-weight:500;color:var(--wu-muted);margin-bottom:4px}
+.results-tools .form-control,.results-tools .form-select{height:44px;border-color:#cfcfcf;border-radius:4px;font-size:15px}
+.results-tools .form-control:focus,.results-tools .form-select:focus{box-shadow:0 0 0 .2rem rgba(19,113,195,.25);border-color:var(--wu-primary)}
+.sort-select{width:100%}
+.active-filters .chip{display:inline-flex;align-items:center;gap:6px;background:#eef4fb;color:#0e4f8a;border:1px solid #cfe0f2;border-radius:999px;padding:4px 6px 4px 12px;font-size:13.5px;margin:0 6px 6px 0}
+.active-filters .chip button{border:0;background:transparent;color:#0e4f8a;padding:0 4px;line-height:1}
+.active-filters .chip button:hover{color:#000}
+
+/* toggle like "Rozwiń wszystkie" */
+.form-switch.wu-switch .form-check-input{width:44px;height:24px;cursor:pointer}
+.form-switch.wu-switch .form-check-input:checked{background-color:var(--wu-primary);border-color:var(--wu-primary)}
+.form-switch.wu-switch label{color:#444;cursor:pointer}
+
+/* act card */
+.act-card{background:#fff;border:1px solid #dcdcdc;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:16px;padding:20px}
+.ac-top{display:flex;gap:24px;align-items:flex-start}
+.ac-body{flex:1;min-width:0}
+.ac-type{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px;font-size:14px;color:var(--wu-muted)}
+.act-title{font-size:17.5px;font-weight:500;line-height:1.45;margin:0 0 8px;color:var(--wu-text)}
+.act-title mark{background:#fff1a8;padding:0 1px;border-radius:2px}
+.act-meta{font-size:14.5px;color:#3b3b3b;display:flex;flex-wrap:wrap;row-gap:2px}
+.act-meta > span:not(:last-child)::after{content:"•";margin:0 10px;color:#777}
+.act-meta .lbl{color:var(--wu-muted)}
+.ac-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+.ac-actions .note{font-size:12px;color:#8a8a8a}
+.ac-actions .btn-wu-primary{height:42px;font-size:15px;padding:0 18px}
+@media (max-width:767.98px){.ac-top{flex-direction:column;gap:14px}.ac-actions{align-items:stretch;width:100%}.ac-actions .note{align-self:flex-end}}
+
+/* lista załączników – jak lista grup */
+.ac-list{border:1px solid #e2e2e2;border-radius:6px;margin-top:14px}
+.ac-row-toggle{width:100%;background:transparent;border:0;display:flex;align-items:center;gap:10px;padding:11px 10px;text-align:left;font-size:15.5px;color:var(--wu-text)}
+.ac-row-toggle:hover{background:#fafafa}
+.ac-row-toggle .chev{color:#6b6b6b;transition:transform .2s}
+.ac-row-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.ac-row-toggle .count{margin-left:auto;background:#ececec;color:#555;border-radius:999px;font-size:12.5px;padding:2px 9px}
+.att-list{list-style:none;margin:0;padding:0 10px 4px 38px}
+.att-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eeeeee}
+.att-list .file-ico{color:#6b6b6b;flex:0 0 auto}
+.att-list .name{font-size:15px}
+.att-list .size{font-size:13px;color:var(--wu-muted)}
+.btn-link-dl{background:none;border:0;padding:4px 6px;color:var(--wu-text);text-decoration:underline;text-underline-offset:3px;font-size:14.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:4px}
+.btn-link-dl:hover{color:var(--wu-primary);background:#f2f6fb}
+
+.btn-wu-outline{background:#fff;border:1px solid #cfcfcf;color:#333;border-radius:4px;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;justify-content:center;white-space:nowrap}
+.btn-wu-outline:hover{background:#f0f0f0;border-color:#bdbdbd;color:#111}
+.btn-wu-primary{background:var(--wu-primary);border:1px solid var(--wu-primary);color:#fff;border-radius:4px;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;justify-content:center;white-space:nowrap}
+.btn-wu-primary:hover{background:var(--wu-primary-dark);border-color:var(--wu-primary-dark);color:#fff}
+
+/* status badges – pigułki jak na karcie szkolenia */
+.status-badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;line-height:1.35;cursor:help;white-space:nowrap;border:1px solid transparent}
+.status-badge .d{display:none}
+.st-obowiazujacy{background:#3a7d2c;color:#fff}
+.st-zmieniony{background:#1f63b8;color:#fff}
+.st-oczekujacy{background:#fdf5e1;color:#8a5a00}
+.st-nieobowiazujacy{background:#e6e6e6;color:#444}
+.st-uchylony{background:#fbe9e7;color:#a12a1c}
+.type-tag{background:#e6e6e6;color:#444;border-radius:999px;padding:3px 10px;font-size:12.5px}
+
+/* pasek filtrów statusu */
+.status-filter{border:1px solid var(--wu-border);border-radius:6px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.status-filter .sf-label{font-size:14px;color:var(--wu-muted);margin-right:-8px}
+.st-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;color:#3b3b3b;user-select:none;position:relative}
+.st-check input{position:absolute;opacity:0;width:1px;height:1px}
+.st-check .box{width:22px;height:22px;border-radius:4px;border:2px solid var(--c);background:#fff;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
+.st-check .box svg{width:15px;height:15px;stroke:#fff;stroke-width:3;opacity:0}
+.st-check input:checked + .box{background:var(--c)}
+.st-check input:checked + .box svg{opacity:1}
+.st-check input:focus-visible + .box{box-shadow:0 0 0 3px rgba(19,113,195,.35)}
+.st-check .cnt{color:var(--wu-muted)}
+.st-check.is-empty{opacity:.55}
+.sf-obowiazujacy{--c:#3a7d2c}.sf-zmieniony{--c:#1f63b8}.sf-oczekujacy{--c:#d99a00}.sf-nieobowiazujacy{--c:#6b6b6b}.sf-uchylony{--c:#c0392b}
+.tooltip{--bs-tooltip-bg:#2b2b2b;--bs-tooltip-max-width:280px;font-size:13px}
+
+/* pagination */
+.pagination{--bs-pagination-color:var(--wu-text);--bs-pagination-active-bg:var(--wu-primary);--bs-pagination-active-border-color:var(--wu-primary);--bs-pagination-border-color:var(--wu-border);--bs-pagination-hover-color:var(--wu-text);--bs-pagination-focus-box-shadow:0 0 0 .2rem rgba(19,113,195,.25)}
+.pagination .page-link{min-width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+
+/* empty */
+.empty{border:1px dashed #cfcfcf;border-radius:6px;padding:48px 20px;text-align:center;color:var(--wu-muted)}
+.empty .ico{width:56px;height:56px;border-radius:50%;background:#f1f1f1;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;color:#777}
+
+.form-control:focus,.form-select:focus,.form-check-input:focus{box-shadow:0 0 0 .2rem rgba(255,255,255,.55)}
+.toast{--bs-toast-bg:#2b2b2b;--bs-toast-color:#fff;--bs-toast-border-color:#2b2b2b}
+.proto-note{font-size:12px;color:#888}
+</style>
+</head>
+<body>
+
+<div class="wu-layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="wu-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Menu główne">
+    <div class="wu-brand">
+      <a href="#" class="logo">
+        <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <g stroke="#fff" stroke-width="4.2" stroke-linecap="round">
+            <line x1="32" y1="4" x2="32" y2="20"/><line x1="32" y1="44" x2="32" y2="60"/>
+            <line x1="4" y1="32" x2="20" y2="32"/><line x1="44" y1="32" x2="60" y2="32"/>
+            <line x1="12.2" y1="12.2" x2="23.5" y2="23.5"/><line x1="40.5" y1="40.5" x2="51.8" y2="51.8"/>
+            <line x1="51.8" y1="12.2" x2="40.5" y2="23.5"/><line x1="23.5" y1="40.5" x2="12.2" y2="51.8"/>
+            <line x1="21.3" y1="6.1" x2="25.9" y2="17.2"/><line x1="38.1" y1="46.8" x2="42.7" y2="57.9"/>
+            <line x1="42.7" y1="6.1" x2="38.1" y2="17.2"/><line x1="25.9" y1="46.8" x2="21.3" y2="57.9"/>
+            <line x1="6.1" y1="21.3" x2="17.2" y2="25.9"/><line x1="46.8" y1="38.1" x2="57.9" y2="42.7"/>
+            <line x1="57.9" y1="21.3" x2="46.8" y2="25.9"/><line x1="17.2" y1="38.1" x2="6.1" y2="42.7"/>
+          </g>
+        </svg>
+        <span class="logo-text"><b>Wirtualna Uczelnia</b><small>Uniwersytet SWPS</small></span>
+      </a>
+      <button class="collapse-btn d-none d-lg-inline" aria-label="Zwiń menu"><i data-feather="sidebar"></i></button>
+      <button class="collapse-btn d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Zamknij menu"><i data-feather="x"></i></button>
+    </div>
+    <div class="offcanvas-body">
+      <ul class="nav-wu">
+        <li><a href="#" class="nav-item-btn"><i data-feather="home"></i>Strona główna</a></li>
+        <li><a href="#" class="nav-item-btn"><i data-feather="calendar"></i>Kalendarz</a></li>
+        <li><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-sprawy" aria-expanded="false"><i data-feather="briefcase"></i>Moje sprawy<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse" id="m-sprawy"><ul class="sub"><li><a href="#">Złóż wniosek</a></li><li><a href="#">Moje wnioski</a></li><li><a href="#">Płatności</a></li></ul></div></li>
+        <li class="group active"><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-studia" aria-expanded="true"><i data-feather="book-open"></i>Moje studia<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse show" id="m-studia"><ul class="sub">
+            <li><a href="#">Przebieg studiów</a></li>
+            <li><a href="#">Oceny</a></li>
+            <li><a href="#">Plan zajęć</a></li>
+            <li><a href="#">Sylabusy</a></li>
+            <li><a href="#" class="current" aria-current="page">Akty prawne</a></li>
+          </ul></div></li>
+        <li><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-zajecia" aria-expanded="false"><i data-feather="clipboard"></i>Moje zajęcia<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse" id="m-zajecia"><ul class="sub"><li><a href="#">Lista zajęć</a></li><li><a href="#">Ankiety</a></li></ul></div></li>
+        <li><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-dyplom" aria-expanded="false"><i data-feather="award"></i>Mój dyplom<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse" id="m-dyplom"><ul class="sub"><li><a href="#">Seminarium</a></li><li><a href="#">Praca dyplomowa</a></li></ul></div></li>
+        <li><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-wsparcie" aria-expanded="false"><i data-feather="life-buoy"></i>Wsparcie od uczelni<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse" id="m-wsparcie"><ul class="sub"><li><a href="#">Stypendia</a></li><li><a href="#">Biuro karier</a></li></ul></div></li>
+        <li><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-rozwoj" aria-expanded="false"><i data-feather="feather"></i>Mój rozwój<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse" id="m-rozwoj"><ul class="sub"><li><a href="#">Szkolenia</a></li><li><a href="#">Mobilność</a></li></ul></div></li>
+        <li><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-zycie" aria-expanded="false"><i data-feather="users"></i>Życie uczelni<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse" id="m-zycie"><ul class="sub"><li><a href="#">Wydarzenia</a></li><li><a href="#">Samorząd studencki</a></li><li><a href="#">Baza kół naukowych</a></li></ul></div></li>
+        <li><button class="nav-item-btn" data-bs-toggle="collapse" data-bs-target="#m-kontakt" aria-expanded="false"><i data-feather="mail"></i>Skontaktuj się z nami<i data-feather="chevron-down" class="chev sm"></i></button>
+          <div class="collapse" id="m-kontakt"><ul class="sub"><li><a href="#">Centrum Obsługi Studenta</a></li><li><a href="#">Dziekanat</a></li></ul></div></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="wu-main">
+    <header class="wu-topbar">
+      <button class="pill icon d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Otwórz menu"><i data-feather="menu"></i></button>
+      <a href="#" class="pill"><i data-feather="search"></i><span class="hide-xs">Szukaj osób</span></a>
+      <a href="#" class="pill"><i data-feather="sun"></i><span class="hide-xs">Baza wiedzy</span></a>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <button class="pill icon" aria-label="Powiadomienia"><span class="dot"></span><i data-feather="bell"></i></button>
+        <button class="pill"><span class="hide-xs">Anna Kowalska</span><span class="badge-account d-none d-sm-inline">Konto studenckie</span><i data-feather="chevron-down" class="sm"></i></button>
+        <button class="pill">PL<i data-feather="chevron-down" class="sm"></i></button>
+      </div>
+    </header>
+
+    <main class="wu-content">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-3">
+          <li class="breadcrumb-item"><a href="#">Wirtualna Uczelnia</a></li>
+          <li class="breadcrumb-item"><a href="#" style="text-decoration:none">Moje studia</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Akty prawne</li>
+        </ol>
+      </nav>
+
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="page-title">Akty prawne</h1>
+      </div>
+
+      <!-- Scope -->
+      <div class="scope-box mb-4">
+        <div class="ico"><i data-feather="shield" class="sm"></i></div>
+        <div>
+          <div style="font-size:15px">Widzisz akty prawne <b>ogólnouczelniane</b> (Senat, Rektor, Dyrektor Generalna, Prorektorki) oraz zarządzenia dziekanów Twoich wydziałów – obecnych i wcześniejszych.</div>
+          <div id="facultyChips"></div>
+        </div>
+      </div>
+
+      <!-- Search panel -->
+      <form class="search-panel mb-4" id="searchForm" autocomplete="off" novalidate>
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-xl-5">
+            <label class="form-label" for="fPhrase">Tytuł dokumentu</label>
+            <input type="text" class="form-control" id="fPhrase" placeholder="Wpisz frazę, np. zasady studiowania…">
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <label class="form-label" for="fType">Rodzaj dokumentu</label>
+            <select class="form-select" id="fType"></select>
+          </div>
+          <div class="col-8 col-md-4 col-xl-2">
+            <label class="form-label" for="fNumber">Numer regulacji</label>
+            <input type="text" class="form-control" id="fNumber" placeholder="np. 19/2026">
+          </div>
+          <div class="col-4 col-md-2 col-xl-2">
+            <button type="submit" class="btn btn-search w-100"><i data-feather="search"></i>Szukaj</button>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+          <button type="button" class="reset-link" id="resetBtn">Wyczyść wszystkie filtry</button>
+        </div>
+      </form>
+
+      <!-- Status filter -->
+      <div class="status-filter mb-4" id="statusFilter" role="group" aria-label="Filtruj według statusu"></div>
+
+      <!-- Results -->
+      <div class="row g-2 results-tools mb-3">
+        <div class="col-12 col-md-6 col-xl-4">
+          <label class="tool-label" for="fSigned">Data podpisania</label>
+          <div class="dr-field">
+            <i data-feather="calendar" class="sm dr-ico"></i>
+            <input type="text" class="form-control" id="fSigned" placeholder="Od – do" readonly>
+            <button type="button" class="dr-clear" data-clear="fSigned" aria-label="Wyczyść datę podpisania"><i data-feather="x" class="sm"></i></button>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4">
+          <label class="tool-label" for="fValid">Data obowiązywania</label>
+          <div class="dr-field">
+            <i data-feather="calendar" class="sm dr-ico"></i>
+            <input type="text" class="form-control" id="fValid" placeholder="Od – do" readonly>
+            <button type="button" class="dr-clear" data-clear="fValid" aria-label="Wyczyść datę obowiązywania"><i data-feather="x" class="sm"></i></button>
+          </div>
+        </div>
+        <div class="col-12 col-xl-4">
+          <label class="tool-label" for="sortSel">Sortowanie</label>
+          <select class="form-select sort-select" id="sortSel">
+            <option value="default">Status, data podpisania</option>
+            <option value="signed-desc">Data podpisania: od najnowszych</option>
+            <option value="signed-asc">Data podpisania: od najstarszych</option>
+            <option value="title-asc">Tytuł: A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results-bar mb-2">
+        <div class="results-count" id="resultsCount" aria-live="polite"></div>
+        <div class="form-check form-switch wu-switch d-flex align-items-center gap-2 m-0 ps-0">
+          <label class="form-check-label order-0" for="expandAll">Rozwiń załączniki</label>
+          <input class="form-check-input m-0 order-1" type="checkbox" role="switch" id="expandAll">
+        </div>
+      </div>
+      <div class="active-filters mb-3" id="activeFilters"></div>
+
+      <div id="results"></div>
+      <nav aria-label="Stronicowanie wyników" class="mt-4"><ul class="pagination justify-content-center flex-wrap" id="pagination"></ul></nav>
+
+      <p class="proto-note mt-4 mb-0 text-center">Prototyp – dane przykładowe. Źródło docelowe: Repozytorium aktów prawnych EOD (odbiorcy regulacji: Studenci).</p>
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="dlToast" class="toast align-items-center" role="status" aria-live="polite" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body d-flex gap-2 align-items-start"><i data-feather="download" class="sm mt-1"></i><span id="dlToastText"></span></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Zamknij"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.2/dist/feather.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/pl.js"></script>
+<script>
+/* =========================================================
+   DANE – słowniki
+   ========================================================= */
+const STATUSES = {
+  obowiazujacy:   {label:'Obowiązujący',    def:'Dokument jest aktualnie w mocy.'},
+  zmieniony:      {label:'Zmieniony',       def:'Część zapisów dokumentu została zmieniona.'},
+  oczekujacy:     {label:'Oczekujący',      def:'Dokument został zatwierdzony, ale jeszcze nie obowiązuje.'},
+  nieobowiazujacy:{label:'Nieobowiązujący', def:'Upłynął termin obowiązywania dokumentu.'},
+  uchylony:       {label:'Uchylony',        def:'Dokument został w całości uchylony i już nie obowiązuje.'}
+};
+const STATUS_ORDER = ['obowiazujacy','zmieniony','oczekujacy','nieobowiazujacy','uchylony'];
+
+/* Rodzaje dokumentów. scope: 'uni' = ogólnouczelniane, 'fac' = wydziałowe */
+const TYPES = {
+  senat:   {label:'Uchwała Senatu', scope:'uni', doc:'Uchwała', author:'Senatu Uniwersytetu SWPS'},
+  obwR:    {label:'Obwieszczenie Rektora', scope:'uni', doc:'Obwieszczenie', author:'Rektora Uniwersytetu SWPS'},
+  zarR:    {label:'Zarządzenie Rektora', scope:'uni', doc:'Zarządzenie', author:'Rektora Uniwersytetu SWPS'},
+  dg:      {label:'Zarządzenie Dyrektor Generalnej', scope:'uni', doc:'Zarządzenie', author:'Dyrektor Generalnej Uniwersytetu SWPS'},
+  prDyd:   {label:'Zarządzenie Prorektorki ds. dydaktyki', scope:'uni', doc:'Zarządzenie', author:'Prorektorki ds. dydaktyki Uniwersytetu SWPS'},
+  prNauk:  {label:'Zarządzenie Prorektorki ds. nauki', scope:'uni', doc:'Zarządzenie', author:'Prorektorki ds. nauki Uniwersytetu SWPS'},
+  prMiedz: {label:'Zarządzenie Prorektorki ds. współpracy międzynarodowej', scope:'uni', doc:'Zarządzenie', author:'Prorektorki ds. współpracy międzynarodowej Uniwersytetu SWPS'},
+};
+/* Pełny słownik wydziałów (spec. 3a viii–xix). Rodzaj „Zarządzenie Dziekana …” tworzony dla każdego wydziału.
+   Nowy wydział = nowa pozycja w tym słowniku. */
+const FACULTIES = {
+  psyWaw:'Wydziału Psychologii w Warszawie',
+  praWaw:'Wydziału Prawa w Warszawie',
+  projWaw:'Wydziału Projektowania w Warszawie',
+  nsWaw:'Wydziału Nauk Społecznych w Warszawie',
+  nhWaw:'Wydziału Nauk Humanistycznych w Warszawie',
+  ppPoz:'Wydziału Psychologii i Prawa w Poznaniu',
+  psyKat:'Wydziału Psychologii w Katowicach',
+  psyWro:'Wydziału Psychologii we Wrocławiu',
+  pksWro:'Wydziału Prawa i Komunikacji Społecznej we Wrocławiu',
+  psySop:'Wydziału Psychologii w Sopocie',
+  psyKrk:'Wydziału Psychologii w Krakowie',
+  intKrk:'Wydziału Interdyscyplinarnego w Krakowie'
+};
+const facKey = id => 'dz' + id.charAt(0).toUpperCase() + id.slice(1);
+Object.entries(FACULTIES).forEach(([id,gen]) => {
+  TYPES[facKey(id)] = {label:`Zarządzenie Dziekana ${gen}`, scope:'fac', faculty:id, doc:'Zarządzenie', author:`Dziekana ${gen} Uniwersytetu SWPS`};
+});
+
+/* Zalogowana osoba studiująca – wydziały, na których studiuje / studiowała */
+const STUDENT = {
+  name:'Anna Kowalska',
+  faculties:[
+    {id:'psyWaw', name:'Wydział Psychologii w Warszawie', note:'obecnie'},
+    {id:'praWaw', name:'Wydział Prawa w Warszawie', note:'2022–2024'}
+  ]
+};
+const myFacultyIds = STUDENT.faculties.map(f=>f.id);
+const visibleType = key => TYPES[key].scope==='uni' || myFacultyIds.includes(TYPES[key].faculty);
+
+/* Akty prawne (odbiorcy regulacji: Studenci). att = tylko załączniki do aktu (bez dokumentów z procesu akceptacji) */
+const ACTS = [
+ {t:'dzPsyWaw',nr:'19/2026',signed:'2026-09-15',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Szczegółowych zasad organizacji weryfikacji osiągniętych efektów uczenia się w roku akademickim 2026/2027 na Wydziale Psychologii w Warszawie Uniwersytetu SWPS',att:[['Załącznik nr 1 – Szczegółowe zasady organizacji weryfikacji efektów uczenia się','412 KB']]},
+ {t:'dzPsyWaw',nr:'18/2026',signed:'2026-09-15',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Regulaminu przyznawania punktów ECTS za aktywność naukowo – społeczną studentów na Wydziale Psychologii w Warszawie Uniwersytetu SWPS',att:[['Załącznik nr 1 – Regulamin przyznawania punktów ECTS','288 KB'],['Załącznik nr 2 – Wzór wniosku o przyznanie punktów ECTS','96 KB']]},
+ {t:'dzPsyWaw',nr:'17/2026',signed:'2026-09-15',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Szczegółowych zasad przeprowadzania egzaminów dyplomowych na Wydziale Psychologii w Warszawie Uniwersytetu SWPS',att:[['Załącznik nr 1 – Szczegółowe zasady przeprowadzania egzaminów dyplomowych','351 KB']]},
+ {t:'dzPsyWaw',nr:'16/2026',signed:'2026-09-15',from:'2026-10-01',to:null,st:'zmieniony',subj:'zatwierdzenia Szczegółowych zasad realizacji prac dyplomowych i seminariów dyplomowych na Wydziale Psychologii w Warszawie Uniwersytetu SWPS',att:[['Załącznik nr 1 – Szczegółowe zasady realizacji prac i seminariów dyplomowych','520 KB']]},
+ {t:'dzPsyWaw',nr:'14/2026',signed:'2026-09-11',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Zasad Studiowania na Wydziale Psychologii w Warszawie',att:[['Załącznik nr 1 – Zasady Studiowania 2026/2027','640 KB']]},
+ {t:'dzPsyWaw',nr:'10/2026',signed:'2026-06-16',from:'2026-06-16',to:'2026-09-30',st:'nieobowiazujacy',subj:'zatwierdzenia Regulaminu Konkursu na najlepszy projekt zastosowań psychologii realizowany w ramach przedmiotu „Zastosowania psychologii: projekt zespołowy” na Wydziale Psychologii w Warszawie Uniwersytetu SWPS w roku akademickim 2025/2026',att:[['Załącznik nr 1 – Regulamin Konkursu','210 KB']]},
+ {t:'dzPsyWaw',nr:'12/2025',signed:'2025-09-15',from:'2025-10-01',to:'2026-09-30',st:'nieobowiazujacy',subj:'zatwierdzenia Zasad studiowania na Wydziale Psychologii w Warszawie',att:[['Załącznik nr 1 – Zasady studiowania 2025/2026','598 KB']]},
+ {t:'dzPsyWaw',nr:'6/2025',signed:'2025-06-09',from:'2025-10-01',to:'2026-09-30',st:'nieobowiazujacy',subj:'ustalenia szczegółowego harmonogramu zajęć dydaktycznych w roku akademickim 2025/2026 dla kierunków i form studiów prowadzonych na Wydziale Psychologii w Warszawie Uniwersytetu SWPS',att:[]},
+ {t:'dzPsyWaw',nr:'18/2024',signed:'2024-09-13',from:'2024-10-01',to:'2025-02-28',st:'uchylony',subj:'wyłączenia możliwości dopuszczenia zaliczenia lektoratu w ramach tzw. języków kongresowych w roku akademickim 2024/2025',att:[]},
+
+ {t:'dzPraWaw',nr:'14/2026',signed:'2026-09-10',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Szczegółowych zasad odbywania praktyk zawodowych na kierunku Prawo na Wydziale Prawa w Warszawie Uniwersytetu SWPS',att:[['Załącznik nr 1 – Regulamin praktyk zawodowych','305 KB'],['Załącznik nr 2 – Wzór porozumienia o praktyce','88 KB']]},
+ {t:'dzPraWaw',nr:'12/2026',signed:'2026-11-27',from:'2027-02-15',to:null,st:'oczekujacy',subj:'określenia Zasad realizacji seminariów dyplomowych oraz organizacji egzaminów dyplomowych na Wydziale Prawa w Warszawie Uniwersytetu SWPS',att:[['Załącznik nr 1 – Zasady realizacji seminariów dyplomowych','274 KB']]},
+ {t:'dzPraWaw',nr:'8/2025',signed:'2025-06-20',from:'2025-10-01',to:'2026-09-30',st:'nieobowiazujacy',subj:'określenia sposobu prowadzenia zajęć dydaktycznych w roku akademickim 2025/2026 na Wydziale Prawa w Warszawie Uniwersytetu SWPS',att:[]},
+
+ /* niewidoczne dla tej osoby – inne wydziały */
+ {t:'dzProjWaw',nr:'9/2026',signed:'2026-09-12',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Zasad Studiowania na Wydziale Projektowania w Warszawie',att:[]},
+ {t:'dzPpPoz',nr:'10/2026',signed:'2026-09-09',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Zasad studiowania na Wydziale Psychologii i Prawa w Poznaniu',att:[]},
+ {t:'dzPsyKrk',nr:'7/2026',signed:'2026-09-14',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Zasad Studiowania na Wydziale Psychologii w Krakowie',att:[]},
+ {t:'dzPsyKat',nr:'11/2026',signed:'2026-09-14',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'zatwierdzenia Zasad Studiowania na Wydziale Psychologii w Katowicach',att:[]},
+
+ {t:'senat',nr:'45/2026',signed:'2026-04-22',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'uchwalenia Regulaminu studiów Uniwersytetu SWPS',att:[['Załącznik nr 1 – Regulamin studiów Uniwersytetu SWPS','1,2 MB']]},
+ {t:'senat',nr:'38/2026',signed:'2026-03-25',from:'2026-04-01',to:null,st:'obowiazujacy',subj:'określenia zasad i trybu przyznawania Nagrody Rektora dla najlepszych absolwentek i absolwentów Uniwersytetu SWPS',att:[['Załącznik nr 1 – Regulamin przyznawania Nagrody Rektora','230 KB']]},
+ {t:'senat',nr:'12/2025',signed:'2025-04-23',from:'2025-10-01',to:'2026-09-30',st:'uchylony',subj:'uchwalenia Regulaminu studiów Uniwersytetu SWPS',att:[['Załącznik nr 1 – Regulamin studiów Uniwersytetu SWPS','1,1 MB']]},
+ {t:'obwR',nr:'3/2026',signed:'2026-02-10',from:'2026-02-10',to:null,st:'obowiazujacy',subj:'ogłoszenia tekstu jednolitego Regulaminu świadczeń dla studentów Uniwersytetu SWPS',att:[['Załącznik – Tekst jednolity Regulaminu świadczeń dla studentów','690 KB']]},
+ {t:'zarR',nr:'58/2026',signed:'2026-12-02',from:'2027-10-01',to:null,st:'oczekujacy',subj:'ustalenia wysokości opłat za usługi edukacyjne na studiach pierwszego i drugiego stopnia oraz jednolitych studiach magisterskich w roku akademickim 2027/2028',att:[['Załącznik nr 1 – Tabela opłat 2027/2028','180 KB'],['Załącznik nr 2 – Zasady udzielania zniżek w czesnym','140 KB']]},
+ {t:'zarR',nr:'41/2026',signed:'2026-05-28',from:'2026-10-01',to:'2027-09-30',st:'obowiazujacy',subj:'organizacji roku akademickiego 2026/2027',att:[['Załącznik nr 1 – Harmonogram roku akademickiego 2026/2027','120 KB']]},
+ {t:'zarR',nr:'39/2025',signed:'2025-05-27',from:'2025-10-01',to:'2026-09-30',st:'nieobowiazujacy',subj:'organizacji roku akademickiego 2025/2026',att:[['Załącznik nr 1 – Harmonogram roku akademickiego 2025/2026','118 KB']]},
+ {t:'zarR',nr:'22/2025',signed:'2025-09-30',from:'2025-10-01',to:null,st:'zmieniony',subj:'wprowadzenia Regulaminu ustalania wysokości, przyznawania i wypłacania świadczeń dla studentów Uniwersytetu SWPS',att:[['Załącznik nr 1 – Regulamin świadczeń','780 KB'],['Załącznik nr 2 – Wniosek o stypendium socjalne','110 KB'],['Załącznik nr 3 – Wniosek o stypendium Rektora','104 KB']]},
+ {t:'dg',nr:'24/2026',signed:'2026-07-08',from:'2026-07-08',to:null,st:'obowiazujacy',subj:'zatwierdzenia Regulaminu przyznawania zniżek w czesnym osobom przyjętym na studia wspólne „Forced Migration: Europe in a Global Context”, studia drugiego stopnia prowadzone na Wydziale Nauk Społecznych w Warszawie w Uniwersytecie SWPS w roku akademickim 2026/2027',att:[['Załącznik nr 2 – Regulamin przyznawania zniżek','246 KB'],['Załącznik nr 4 – Wniosek o przyznanie zniżki','74 KB']]},
+ {t:'dg',nr:'15/2026',signed:'2026-04-14',from:'2026-05-01',to:null,st:'obowiazujacy',subj:'ustalenia wysokości opłat administracyjnych za wydanie legitymacji studenckiej, dyplomu oraz suplementu do dyplomu',att:[]},
+ {t:'prDyd',nr:'9/2026',signed:'2026-09-22',from:'2026-10-01',to:null,st:'obowiazujacy',subj:'wprowadzenia zasad korzystania z narzędzi sztucznej inteligencji w procesie dydaktycznym w Uniwersytecie SWPS',att:[['Załącznik nr 1 – Zasady korzystania z narzędzi AI','330 KB']]},
+ {t:'prDyd',nr:'7/2026',signed:'2026-03-18',from:'2026-04-01',to:null,st:'zmieniony',subj:'określenia zasad prowadzenia zajęć z wykorzystaniem metod i technik kształcenia na odległość',att:[['Załącznik nr 1 – Zasady kształcenia na odległość','262 KB']]},
+ {t:'prNauk',nr:'4/2026',signed:'2026-02-03',from:'2026-02-15',to:null,st:'obowiazujacy',subj:'wprowadzenia Regulaminu konkursu na studenckie granty badawcze',att:[['Załącznik nr 1 – Regulamin konkursu','215 KB'],['Załącznik nr 2 – Formularz wniosku grantowego','92 KB']]},
+ {t:'prMiedz',nr:'11/2026',signed:'2026-12-01',from:'2027-02-01',to:null,st:'oczekujacy',subj:'określenia zasad rekrutacji na semestralne wyjazdy studenckie w ramach programu Erasmus+ w roku akademickim 2027/2028',att:[['Załącznik nr 1 – Zasady rekrutacji','198 KB']]},
+ {t:'prMiedz',nr:'6/2026',signed:'2026-01-20',from:'2026-02-01',to:'2026-09-30',st:'nieobowiazujacy',subj:'określenia zasad rekrutacji na semestralne wyjazdy studenckie w ramach programu Erasmus+ w roku akademickim 2026/2027',att:[['Załącznik nr 1 – Zasady rekrutacji','190 KB'],['Załącznik nr 2 – Formularz zgłoszeniowy','64 KB']]}
+];
+
+/* =========================================================
+   POMOCNICZE
+   ========================================================= */
+const MONTHS = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const fmt = d => { if(!d) return ''; const [y,m,dd]=d.split('-'); return `${dd}.${m}.${y}`; };
+const fmtLong = d => { const [y,m,dd]=d.split('-'); return `${+dd} ${MONTHS[+m-1]} ${y}`; };
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.toLocaleLowerCase('pl').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
+const fullTitle = a => { const T=TYPES[a.t]; return `${T.doc} Nr ${a.nr} ${T.author} z dnia ${fmtLong(a.signed)} roku w sprawie ${a.subj}`; };
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const ENDED = ['uchylony','nieobowiazujacy'];
+/* koniec obowiązywania: data z EOD; akt zakończony bez daty końca nigdy nie jest „bezterminowy” */
+const validEnd = a => a.to || (ENDED.includes(a.st) ? 'unknown' : null);
+
+/* podświetlenie frazy z ignorowaniem polskich znaków */
+const tokens = s => norm(s||'').split(/\s+/).filter(Boolean);
+function highlight(text, phrase){
+  const toks = tokens(phrase);
+  if(!toks.length) return esc(text);
+  const n = norm(text), marks = new Array(text.length).fill(false);
+  toks.forEach(t => { let i=0, idx; while((idx=n.indexOf(t,i))!==-1){ for(let j=idx;j<idx+t.length;j++) marks[j]=true; i=idx+t.length; } });
+  let out='', open=false;
+  for(let i=0;i<text.length;i++){
+    if(marks[i]&&!open){out+='<mark>';open=true;}
+    if(!marks[i]&&open){out+='</mark>';open=false;}
+    out+=esc(text[i]);
+  }
+  return out+(open?'</mark>':'');
+}
+
+const statusBadge = key => `<span class="status-badge st-${key}" data-bs-toggle="tooltip" data-bs-title="${esc(STATUSES[key].def)}"><span class="d"></span>${STATUSES[key].label}</span>`;
+
+/* =========================================================
+   STAN
+   ========================================================= */
+const PAGE_SIZE = 8;
+const state = {phrase:'',type:'',number:'',signedFrom:'',signedTo:'',validFrom:'',validTo:'',statuses:[...STATUS_ORDER],sort:'default',page:1,expandAll:false};
+const $ = id => document.getElementById(id);
+const myActs = ACTS.filter(a => visibleType(a.t)).map((a,i)=>({...a,id:'a'+i,full:fullTitle(a)}));
+
+/* =========================================================
+   INICJALIZACJA UI
+   ========================================================= */
+function initFaculties(){
+  $('facultyChips').innerHTML = STUDENT.faculties.map(f =>
+    `<span class="fac-chip"><i data-feather="map-pin" class="xs"></i>${esc(f.name)} <span class="tag">· ${esc(f.note)}</span></span>`).join('');
+}
+function initTypes(){
+  const count = k => myActs.filter(a=>a.t===k).length;
+  const uni = Object.keys(TYPES).filter(k=>TYPES[k].scope==='uni');
+  const fac = Object.keys(TYPES).filter(k=>TYPES[k].scope==='fac' && visibleType(k));
+  $('fType').innerHTML = `<option value="">Wszystkie rodzaje</option>
+    <optgroup label="Ogólnouczelniane">${uni.map(k=>`<option value="${k}">${TYPES[k].label} (${count(k)})</option>`).join('')}</optgroup>
+    <optgroup label="Twoje wydziały">${fac.map(k=>`<option value="${k}">${TYPES[k].label} (${count(k)})</option>`).join('')}</optgroup>`;
+}
+/* Pasek statusów – checkboxy z licznikiem; opis statusu w podpowiedzi (hover/focus) */
+function initStatusFilter(){
+  const check = '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  $('statusFilter').innerHTML = STATUS_ORDER.map(k => `
+    <label class="st-check sf-${k}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="${esc(STATUSES[k].def)}">
+      <input type="checkbox" value="${k}" ${state.statuses.includes(k)?'checked':''} aria-describedby="sfd-${k}">
+      <span class="box" aria-hidden="true">${check}</span>
+      <span>${STATUSES[k].label} <span class="cnt" id="sfc-${k}"></span></span>
+      <span class="visually-hidden" id="sfd-${k}">${esc(STATUSES[k].def)}</span>
+    </label>`).join('');
+  $('statusFilter').querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el=>new bootstrap.Tooltip(el,{trigger:'hover'}));
+  $('statusFilter').addEventListener('change', () => {
+    state.statuses = [...$('statusFilter').querySelectorAll('input:checked')].map(i=>i.value);
+    state.page = 1; render();
+  });
+}
+/* Zakres dat – jedno pole „od – do” z kalendarzem (flatpickr, tryb range) */
+const pickers = {};
+const iso = d => flatpickr.formatDate(d,'Y-m-d');
+function rangeOf(id){
+  const d = pickers[id].selectedDates;
+  if(!d.length) return ['',''];
+  return [iso(d[0]), iso(d[1]||d[0])];      /* jedna data = ten jeden dzień */
+}
+function initDatePickers(){
+  const today = new Date(), y = today.getFullYear();
+  const acadStart = today.getMonth()>=9 ? y : y-1;   /* rok akademicki od 1 października */
+  const presets = [
+    ['Ostatnie 30 dni', () => [new Date(Date.now()-29*864e5), today]],
+    ['Bieżący rok akademicki', () => [new Date(acadStart,9,1), new Date(acadStart+1,8,30)]],
+    ['Poprzedni rok akademicki', () => [new Date(acadStart-1,9,1), new Date(acadStart,8,30)]],
+    ['Ten rok kalendarzowy', () => [new Date(y,0,1), new Date(y,11,31)]]
+  ];
+  ['fSigned','fValid'].forEach(id => {
+    const field = $(id).closest('.dr-field');
+    pickers[id] = flatpickr($(id), {
+      mode:'range',
+      locale:{...flatpickr.l10ns.pl, rangeSeparator:' – '},
+      dateFormat:'d.m.Y',
+      showMonths: window.innerWidth >= 768 ? 2 : 1,
+      disableMobile:true,
+      onReady(_, __, fp){
+        const box = document.createElement('div');
+        box.className = 'dr-presets';
+        box.innerHTML = presets.map((p,i)=>`<button type="button" data-preset="${i}">${p[0]}</button>`).join('');
+        box.addEventListener('click', e => {
+          const b = e.target.closest('[data-preset]'); if(!b) return;
+          fp.setDate(presets[+b.dataset.preset][1](), true); fp.close();   /* onClose → applyDates */
+        });
+        const hint = document.createElement('div');
+        hint.className = 'dr-hint';
+        hint.textContent = 'Kliknij datę początkową, a potem końcową. Jedno kliknięcie = jeden dzień.';
+        fp.calendarContainer.append(box, hint);
+      },
+      onChange(sel, _, fp){ field.classList.toggle('has-value', sel.length>0); },
+      onClose(sel, _, fp){
+        if(sel.length===1) fp.setDate([sel[0], sel[0]], true);
+        applyDates();
+      }
+    });
+  });
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-clear]'); if(!c) return;
+    pickers[c.dataset.clear].clear();
+    c.closest('.dr-field').classList.remove('has-value');
+    applyDates();
+  });
+}
+function applyDates(){
+  const before = [state.signedFrom,state.signedTo,state.validFrom,state.validTo].join();
+  [state.signedFrom, state.signedTo] = rangeOf('fSigned');
+  [state.validFrom,  state.validTo]  = rangeOf('fValid');
+  if(before !== [state.signedFrom,state.signedTo,state.validFrom,state.validTo].join()){ state.page = 1; render(); }
+}
+function setRange(id, from, to){
+  if(from) pickers[id].setDate([from, to||from], false); else pickers[id].clear();
+  $(id).closest('.dr-field').classList.toggle('has-value', !!from);
+}
+
+function updateStatusCounts(){
+  const base = filtered(true);
+  STATUS_ORDER.forEach(k => {
+    const n = base.filter(a=>a.st===k).length;
+    $('sfc-'+k).textContent = `(${n})`;
+    $('sfc-'+k).closest('.st-check').classList.toggle('is-empty', n===0);
+  });
+}
+function syncStatusFilter(){
+  $('statusFilter').querySelectorAll('input').forEach(i => i.checked = state.statuses.includes(i.value));
+}
+
+/* =========================================================
+   FILTROWANIE / SORTOWANIE
+   ========================================================= */
+function filtered(ignoreStatus=false){
+  const pt = tokens(state.phrase);
+  const num = state.number.trim().toLowerCase().replace(/^nr\.?\s*/,'');
+  let list = myActs.filter(a => {
+    if(pt.length){ const n = norm(a.full); if(!pt.every(t=>n.includes(t))) return false; }
+    if(state.type && a.t!==state.type) return false;
+    if(num && !a.nr.toLowerCase().includes(num)) return false;
+    if(state.signedFrom && a.signed < state.signedFrom) return false;
+    if(state.signedTo && a.signed > state.signedTo) return false;
+    /* okres obowiązywania aktu nachodzi na wybrany zakres */
+    if(state.validTo && a.from > state.validTo) return false;
+    if(state.validFrom){
+      const end = validEnd(a);
+      if(end==='unknown') return false;   /* zakończony bez daty – nie da się potwierdzić obowiązywania w zakresie */
+      if(end && end < state.validFrom) return false;
+    }
+    if(!ignoreStatus && !state.statuses.includes(a.st)) return false;
+    return true;
+  });
+  const byTitle = (x,y) => x.full.localeCompare(y.full,'pl',{numeric:true,sensitivity:'base'});
+  const sorters = {
+    'default':   (x,y) => STATUS_ORDER.indexOf(x.st)-STATUS_ORDER.indexOf(y.st) || y.signed.localeCompare(x.signed) || byTitle(x,y),
+    'signed-desc':(x,y) => y.signed.localeCompare(x.signed) || byTitle(x,y),
+    'signed-asc': (x,y) => x.signed.localeCompare(y.signed) || byTitle(x,y),
+    'title-asc':  byTitle
+  };
+  return list.sort(sorters[state.sort]);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function pluralAkt(n){ if(n===1) return 'akt prawny'; const d=n%10, h=n%100; return (d>=2&&d<=4&&(h<12||h>14)) ? 'akty prawne' : 'aktów prawnych'; }
+
+function renderActive(){
+  const chips = [];
+  if(state.phrase) chips.push(['phrase',`Tytuł: „${state.phrase}”`]);
+  if(state.type) chips.push(['type',TYPES[state.type].label]);
+  if(state.number) chips.push(['number',`Nr: ${state.number}`]);
+  if(state.signedFrom||state.signedTo) chips.push(['signed',`Podpisano: ${state.signedFrom?fmt(state.signedFrom):'…'} – ${state.signedTo?fmt(state.signedTo):'…'}`]);
+  if(state.validFrom||state.validTo) chips.push(['valid',`Obowiązuje: ${state.validFrom?fmt(state.validFrom):'…'} – ${state.validTo?fmt(state.validTo):'…'}`]);
+  $('activeFilters').innerHTML = chips.map(([k,l])=>`<span class="chip">${esc(l)}<button type="button" data-remove="${k}" aria-label="Usuń filtr ${esc(l)}"><i data-feather="x" class="xs"></i></button></span>`).join('');
+}
+
+function actCard(a){
+  const T = TYPES[a.t];
+  const end = validEnd(a);
+  const valid = `${fmt(a.from)} ` + (end==='unknown' ? '<span class="muted">do (brak daty)</span>' : end ? 'do '+fmt(end) : '<span class="muted">– bezterminowo</span>');
+  const validTxt = `od ${fmt(a.from)} ` + (end==='unknown' ? 'do <span class="lbl">(brak daty)</span>' : end ? 'do '+fmt(end) : '<span class="lbl">(bezterminowo)</span>');
+  const collId = 'att-'+a.id;
+  const att = a.att.length ? `
+    <div class="ac-list">
+      <button class="ac-row-toggle${state.expandAll?'':' collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#${collId}" aria-expanded="${state.expandAll}" aria-controls="${collId}">
+        <i data-feather="chevron-right" class="chev sm"></i>Załączniki do aktu<span class="count">${a.att.length}</span>
+      </button>
+      <div class="collapse${state.expandAll?' show':''} att-collapse" id="${collId}">
+        <ul class="att-list">${a.att.map(([n,sz])=>`
+          <li><i data-feather="file-text" class="sm file-ico"></i>
+            <div class="flex-grow-1"><div class="name">${esc(n)}</div><div class="size">PDF · ${sz}</div></div>
+            <button class="btn-link-dl" data-dl="${esc(n)}" aria-label="Pobierz ${esc(n)}"><i data-feather="download" class="sm"></i><span class="d-none d-sm-inline">Pobierz</span></button>
+          </li>`).join('')}</ul>
+      </div>
+    </div>` : '';
+  return `
+  <article class="act-card">
+    <div class="ac-top">
+      <div class="ac-body">
+        <div class="ac-type">${statusBadge(a.st)}<span>${esc(T.label)}</span></div>
+        <h2 class="act-title">${highlight(a.full, state.phrase)}</h2>
+        <div class="act-meta">
+          <span><span class="lbl">Nr</span> <b>${highlight(a.nr, state.number)}</b></span>
+          <span><span class="lbl">Podpisano:</span> ${fmt(a.signed)}</span>
+          <span><span class="lbl">Obowiązuje:</span> ${validTxt}</span>
+        </div>
+      </div>
+      <div class="ac-actions">
+        <button class="btn-wu-primary" data-dl="${esc('Akt prawny – wersja dostępna ('+T.doc+' Nr '+a.nr+')')}" aria-label="Pobierz PDF: Akt prawny – wersja dostępna, ${esc(T.doc+' Nr '+a.nr)}"><i data-feather="download" class="sm"></i>Akt prawny – wersja dostępna</button>
+        <span class="note">PDF</span>
+      </div>
+    </div>
+    ${att}
+  </article>`;
+}
+
+function render(){
+  const list = filtered();
+  const pages = Math.max(1, Math.ceil(list.length/PAGE_SIZE));
+  if(state.page>pages) state.page = pages;
+  const slice = list.slice((state.page-1)*PAGE_SIZE, state.page*PAGE_SIZE);
+
+  $('resultsCount').innerHTML = `Znaleziono <b>${list.length}</b> ${pluralAkt(list.length)}`;
+  renderActive();
+  updateStatusCounts();
+
+  $('results').innerHTML = slice.length ? slice.map(actCard).join('') : `
+    <div class="empty">
+      <div class="ico"><i data-feather="search"></i></div>
+      <h3 class="h5 text-dark">Brak aktów prawnych spełniających kryteria</h3>
+      <p class="mb-3">${state.statuses.length ? 'Zmień frazę lub usuń część filtrów.' : 'Zaznacz co najmniej jeden status.'}${state.statuses.length ? ' Wyszukiwarka obejmuje akty ogólnouczelniane i akty Twoich wydziałów.' : ''}</p>
+      <button class="btn-wu-outline" data-reset><i data-feather="rotate-ccw" class="sm"></i>Wyczyść filtry</button>
+    </div>`;
+
+  /* paginacja */
+  const pg = $('pagination');
+  if(pages<=1){ pg.innerHTML=''; }
+  else{
+    let h = `<li class="page-item ${state.page===1?'disabled':''}"><a class="page-link" href="#" data-page="${state.page-1}" aria-label="Poprzednia"><i data-feather="chevron-left" class="sm"></i></a></li>`;
+    for(let i=1;i<=pages;i++) h += `<li class="page-item ${i===state.page?'active':''}"><a class="page-link" href="#" data-page="${i}" ${i===state.page?'aria-current="page"':''}>${i}</a></li>`;
+    h += `<li class="page-item ${state.page===pages?'disabled':''}"><a class="page-link" href="#" data-page="${state.page+1}" aria-label="Następna"><i data-feather="chevron-right" class="sm"></i></a></li>`;
+    pg.innerHTML = h;
+  }
+
+  feather.replace();
+  document.querySelectorAll('#results [data-bs-toggle="tooltip"]').forEach(el=>bootstrap.Tooltip.getOrCreateInstance(el));
+}
+
+/* =========================================================
+   ZDARZENIA
+   ========================================================= */
+function readForm(){
+  state.phrase = $('fPhrase').value.trim();
+  state.type = $('fType').value;
+  state.number = $('fNumber').value.trim();
+  state.page = 1;
+}
+function writeForm(){
+  $('fPhrase').value=state.phrase; $('fType').value=state.type; $('fNumber').value=state.number;
+  setRange('fSigned', state.signedFrom, state.signedTo);
+  setRange('fValid',  state.validFrom,  state.validTo);
+  syncStatusFilter();
+}
+function resetAll(){
+  Object.assign(state,{phrase:'',type:'',number:'',signedFrom:'',signedTo:'',validFrom:'',validTo:'',statuses:[...STATUS_ORDER],page:1});
+  writeForm(); render();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initFaculties(); initTypes(); initStatusFilter(); initDatePickers(); render();
+
+  $('searchForm').addEventListener('submit', e => { e.preventDefault(); readForm(); render(); });
+  $('resetBtn').addEventListener('click', resetAll);
+  $('sortSel').addEventListener('change', e => { state.sort=e.target.value; state.page=1; render(); });
+  $('expandAll').addEventListener('change', e => {
+    state.expandAll = e.target.checked;
+    document.querySelectorAll('.att-collapse').forEach(c => bootstrap.Collapse.getOrCreateInstance(c,{toggle:false})[state.expandAll?'show':'hide']());
+  });
+
+  document.addEventListener('click', e => {
+    const rm = e.target.closest('[data-remove]');
+    if(rm){
+      const k = rm.dataset.remove;
+      if(k==='signed'){state.signedFrom=state.signedTo='';}
+      else if(k==='valid'){state.validFrom=state.validTo='';}
+      else state[k]='';
+      state.page=1; writeForm(); render(); return;
+    }
+    const pgl = e.target.closest('[data-page]');
+    if(pgl){ e.preventDefault(); const p=+pgl.dataset.page; if(p>=1){ state.page=p; render(); window.scrollTo({top:document.querySelector('.results-tools').offsetTop-100,behavior:'smooth'}); } return; }
+    if(e.target.closest('[data-reset]')){ resetAll(); return; }
+    const dl = e.target.closest('[data-dl]');
+    if(dl){
+      $('dlToastText').textContent = `Pobieranie: ${dl.dataset.dl}.pdf (prototyp – plik niedostępny)`;
+      bootstrap.Toast.getOrCreateInstance($('dlToast'),{delay:3000}).show();
+    }
+  });
+
+});
+</script>
+</body>
+</html>
